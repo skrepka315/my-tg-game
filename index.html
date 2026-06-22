@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Clicker</title>
+    <!-- Подключаем официальный скрипт Telegram Web Apps -->
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            user-select: none;
+        }
+        .score-container {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .click-btn {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background-color: #3498db;
+            color: white;
+            font-size: 40px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px var(--tg-theme-button-color, #2980b9);
+            margin: 40px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+        }
+        .click-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px var(--tg-theme-button-color, #2980b9);
+        }
+        .upgrade-section {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid var(--tg-theme-hint-color, #ccc);
+            border-radius: 10px;
+        }
+        .buy-btn {
+            background-color: var(--tg-theme-button-color, #2ecc71);
+            color: var(--tg-theme-button-text-color, #fff);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="score-container">💰 <span id="balance">0</span></div>
+    <div style="color: var(--tg-theme-hint-color);">Доход в сек: +<span id="pps">0</span></div>
+
+    <button class="click-btn" id="clicker">🪙</button>
+
+    <div class="upgrade-section">
+        <h3>🏪 Прокачка бизнеса</h3>
+        <p>Шаурмичная (Приносит +1/сек)</p>
+        <button class="buy-btn" id="upgrade-btn">Купить за 50 монет</button>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Разворачиваем игру на весь экран
+
+        // Игровые переменные
+        let balance = 0;
+        let incomePerSecond = 0;
+        let upgradeCost = 50;
+
+        // Элементы страницы
+        const balanceEl = document.getElementById('balance');
+        const ppsEl = document.getElementById('pps');
+        const clickerBtn = document.getElementById('clicker');
+        const upgradeBtn = document.getElementById('upgrade-btn');
+
+        // Логика клика
+        clickerBtn.addEventListener('click', () => {
+            balance += 1;
+            updateUI();
+            tg.HapticFeedback.impactOccurred('light'); // Вибрация при клике
+        });
+
+        // Логика покупки улучшения
+        upgradeBtn.addEventListener('click', () => {
+            if (balance >= upgradeCost) {
+                balance -= upgradeCost;
+                incomePerSecond += 1;
+                upgradeCost = Math.round(upgradeCost * 1.5); // Цена растет
+                updateUI();
+                tg.HapticFeedback.notificationOccurred('success');
+            } else {
+                alert('Недостаточно монет!');
+            }
+        });
+
+        // Ежесекундное начисление пассивного дохода
+        setInterval(() => {
+            if (incomePerSecond > 0) {
+                balance += incomePerSecond;
+                updateUI();
+            }
+        }, 1000);
+
+        // Обновление текста на экране
+        function updateUI() {
+            balanceEl.textContent = balance;
+            ppsEl.textContent = incomePerSecond;
+            upgradeBtn.textContent = `Купить за ${upgradeCost} монет`;
+        }
+    </script>
+</body>
+</html>
